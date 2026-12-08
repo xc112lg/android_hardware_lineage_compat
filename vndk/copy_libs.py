@@ -11,6 +11,7 @@ PATCHELF_PATH = f"{TOP}/prebuilts/extract-tools/linux-x86/bin/patchelf-0_9"
 for vndk_version, libs in {
     "v32": [
         "libhidlbase",
+        "libui",
         "libutils",
     ],
     "v33": [
@@ -58,12 +59,16 @@ for vndk_version, libs in {
                             ]
                         )
 
-                    if vndk_version == "v34" and lib == "libui":
+                    if lib == "libui":
+                        graphics_common = {
+                            "v32": "android.hardware.graphics.common-V2-ndk_platform.so",
+                            "v34": "android.hardware.graphics.common-V4-ndk.so",
+                        }
                         subprocess.run(
                             [
                                 PATCHELF_PATH,
                                 "--replace-needed",
-                                "android.hardware.graphics.common-V4-ndk.so",
+                                graphics_common[vndk_version],
                                 "android.hardware.graphics.common-V7-ndk.so",
                                 lib_dest,
                             ]
